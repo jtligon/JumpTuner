@@ -10,6 +10,7 @@
 // model repository on Hugging Face.  The user is prompted once; afterwards
 // the downloaded files are reused on every launch.
 
+import Combine
 import Foundation
 
 // MARK: - Progress snapshot

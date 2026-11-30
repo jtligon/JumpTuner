@@ -189,7 +189,7 @@ struct DiffusionGeneratorView: View {
             startPipeline()
         }
         .buttonStyle(.borderedProminent)
-        .disabled(!downloadManager.isDownloaded && generationState == .idle)
+        .disabled(!downloadManager.isDownloaded && generationState.isIdle)
     }
 
     private var stepConnector: some View {
@@ -278,6 +278,12 @@ struct DiffusionGeneratorView: View {
         case downloading
         case generating
         case done(CharacterSkin)
+
+        /// `CharacterSkin` isn't Equatable, so this state can't be compared with `==`.
+        var isIdle: Bool {
+            if case .idle = self { return true }
+            return false
+        }
     }
 }
 

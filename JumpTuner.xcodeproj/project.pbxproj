@@ -186,7 +186,7 @@
 			minimizedProjectReferenceProxies = 1;
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 7C21C7DC2F9D9BF60002AF98 /* Products */;
-			packages = (
+			packageReferences = (
 				D1FF0001D1FF0001D1FF0001 /* XCRemoteSwiftPackageReference "ml-stable-diffusion" */,
 			);
 			projectDirPath = "";
