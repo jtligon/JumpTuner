@@ -16,6 +16,7 @@ struct PresetsView: View {
             HStack {
                 TextField("Preset name…", text: $presetName)
                     .textFieldStyle(.roundedBorder)
+                    .accessibilityLabel("Preset name")
                     .font(.system(size: 13))
                 Button("Save") {
                     guard !presetName.isEmpty else { return }
@@ -48,24 +49,28 @@ struct PresetsView: View {
                             .font(.system(size: 12))
                             .buttonStyle(.bordered)
                             .tint(SectionTheme.presets)
+                            .accessibilityLabel("Load \(preset.name)")
 
                         Button { selectedQRPreset = preset } label: {
                             Image(systemName: "qrcode")
                         }
                         .buttonStyle(.bordered)
                         .tint(SectionTheme.presets)
+                        .accessibilityLabel("QR code for \(preset.name)")
 
                         Button { selectedCodePreset = preset } label: {
                             Image(systemName: "curlybraces")
                         }
                         .buttonStyle(.bordered)
                         .tint(SectionTheme.presets)
+                        .accessibilityLabel("Export code for \(preset.name)")
 
                         Button { store.delete(id: preset.id) } label: {
                             Image(systemName: "trash")
                         }
                         .buttonStyle(.bordered)
                         .tint(.red)
+                        .accessibilityLabel("Delete \(preset.name)")
                     }
                     .padding(.horizontal, 16)
                     .padding(.vertical, 8)

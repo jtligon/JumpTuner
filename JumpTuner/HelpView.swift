@@ -137,6 +137,7 @@ struct HelpView: View {
                         HStack(spacing: 6) {
                             Image(systemName: section.icon)
                                 .foregroundColor(section.color)
+                                .accessibilityHidden(true)
                             Text(section.title)
                         }
                     }
@@ -181,6 +182,7 @@ private struct HelpItemRow: View {
                     Image(systemName: "lightbulb.fill")
                         .font(.system(size: 11))
                         .foregroundColor(.yellow)
+                        .accessibilityLabel("Tip")
                     Text(tip)
                         .font(.system(size: 12))
                         .foregroundColor(.secondary)
@@ -189,6 +191,7 @@ private struct HelpItemRow: View {
             }
         }
         .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
     }
 }
 

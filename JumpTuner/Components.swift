@@ -39,6 +39,8 @@ struct LabeledSlider: View {
         decimals == 0 ? "\(Int(value))" : String(format: "%.\(decimals)f", value)
     }
 
+    private var spokenLabel: String { label.replacingOccurrences(of: "(pt)", with: "in points") }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 10) {
@@ -46,16 +48,24 @@ struct LabeledSlider: View {
                     .font(.system(size: 18))
                     .foregroundColor(.secondary)
                     .frame(width: 160, alignment: .leading)
+                    .accessibilityHidden(true)   // The slider says it.
                 Slider(value: $value, in: range, step: step)
                     .tint(color)
+                    // A plain slider moves a tenth of its range per VoiceOver swipe.
+                    .accessibilityElement()
+                    .accessibilityLabel(spokenLabel)
+                    .accessibilityValue(formattedValue)
+                    .accessibilityAdjustableAction { direction in
+                        nudge(by: direction == .increment ? step : -step)
+                    }
             }
 
             HStack(spacing: 4) {
                 Spacer()
                 if showBigSteppers {
-                    NudgeButton("--", color: color) { nudge(by: -bigStep) }
+                    NudgeButton("--", spoken: "Decrease \(spokenLabel) a lot", color: color) { nudge(by: -bigStep) }
                 }
-                NudgeButton("-", color: color) { nudge(by: -step) }
+                NudgeButton("-", spoken: "Decrease \(spokenLabel)", color: color) { nudge(by: -step) }
                 Text(formattedValue)
                     .font(.system(size: 18, weight: .medium))
                     .monospacedDigit()
@@ -86,9 +96,10 @@ struct LabeledSlider: View {
                                 isScrubbing = false
                             }
                     )
-                NudgeButton("+", color: color) { nudge(by: step) }
+                    .accessibilityHidden(true)   // The slider says and changes it.
+                NudgeButton("+", spoken: "Increase \(spokenLabel)", color: color) { nudge(by: step) }
                 if showBigSteppers {
-                    NudgeButton("++", color: color) { nudge(by: bigStep) }
+                    NudgeButton("++", spoken: "Increase \(spokenLabel) a lot", color: color) { nudge(by: bigStep) }
                 }
             }
         }
@@ -99,11 +110,13 @@ struct LabeledSlider: View {
 
 private struct NudgeButton: View {
     let label: String
+    let spoken: String
     let color: Color
     let action: () -> Void
 
-    init(_ label: String, color: Color, action: @escaping () -> Void) {
+    init(_ label: String, spoken: String, color: Color, action: @escaping () -> Void) {
         self.label = label
+        self.spoken = spoken
         self.color = color
         self.action = action
     }
@@ -118,6 +131,7 @@ private struct NudgeButton: View {
                 .clipShape(RoundedRectangle(cornerRadius: 5))
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(spoken)
     }
 }
 
@@ -178,9 +192,12 @@ struct CollapsibleSection<Content: View>: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 9)
-                .background(Color.clear)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(title)
+            .accessibilityValue(expanded ? "Open" : "Closed")
+            .accessibilityAddTraits(.isHeader)
 
             // Expandable content
             if expanded {
@@ -224,6 +241,7 @@ struct ControllerButton: View {
             }
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(isPlaying ? "Stop" : "Play jump")
     }
 }
 

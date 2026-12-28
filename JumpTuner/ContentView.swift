@@ -59,6 +59,7 @@ struct ContentView: View {
                         }
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(drawerOpen ? "Close settings" : "Open settings")
                     .offset(x: drawerOpen ? -drawerTotalWidth : -safeArea.trailing)
                     Spacer()
                 }
@@ -70,6 +71,7 @@ struct ContentView: View {
                     HStack {
                         Text("Jump Tuner")
                             .font(.system(size: 16, weight: .bold))
+                            .accessibilityAddTraits(.isHeader)
                         Spacer()
                         Button {
                             params = JumpParams.randomized()
@@ -80,6 +82,7 @@ struct ContentView: View {
                                 .background(Color(.tertiarySystemFill))
                                 .clipShape(Circle())
                         }
+                        .accessibilityLabel("Randomize settings")
                         Button {
                             params = JumpParams.defaults
                         } label: {
@@ -89,6 +92,7 @@ struct ContentView: View {
                                 .background(Color(.tertiarySystemFill))
                                 .clipShape(Circle())
                         }
+                        .accessibilityLabel("Reset settings")
                     }
                     .padding(.horizontal, 14)
                     .padding(.top, isLandscape ? safeArea.top + 12 : 56)   // below status bar
@@ -120,6 +124,7 @@ struct ContentView: View {
                 .frame(width: drawerTotalWidth)
                 .adaptiveGlassBackground()
                 .offset(x: drawerOpen ? 0 : drawerTotalWidth)
+                .accessibilityHidden(!drawerOpen)
             }
             .ignoresSafeArea()
             .onChange(of: isLandscape) {
