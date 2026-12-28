@@ -101,6 +101,7 @@ struct JumpPreviewView: View {
             ZStack(alignment: .leading) {
                 SpriteView(scene: scene)
                     .ignoresSafeArea()
+                    .accessibilityHidden(true)
 
                 if isLandscape {
                     OnScreenControlsView(onMove: scene.setMoveDirection) {
@@ -210,7 +211,8 @@ private struct RailToggle: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
-        .accessibilityAddTraits(isOn ? .isSelected : [])
+        .accessibilityValue(isOn ? "On" : "Off")
+        .accessibilityAddTraits(.isToggle)
     }
 }
 

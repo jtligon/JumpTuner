@@ -48,6 +48,9 @@ private struct JoystickView: View {
 
     private let baseDiameter: CGFloat = 120
     private let knobDiameter: CGFloat = 52
+    /// VoiceOver can't hold a drag, so it picks from fixed speeds instead.
+    private let speeds: [CGFloat] = [-1, -0.25, 0, 0.25, 1]
+    @State private var speed = 2
     private var pushRadius: CGFloat { (baseDiameter - knobDiameter) / 2 }
 
     /// Resets by itself on release, including when the system cancels the touch.
@@ -78,6 +81,11 @@ private struct JoystickView: View {
         }
         .accessibilityElement()
         .accessibilityLabel("Movement joystick")
+        .accessibilityValue(["Fast left", "Slow left", "Still", "Slow right", "Fast right"][speed])
+        .accessibilityAdjustableAction { direction in
+            speed = min(max(speed + (direction == .increment ? 1 : -1), 0), speeds.count - 1)
+            onMove(speeds[speed])
+        }
     }
 }
 

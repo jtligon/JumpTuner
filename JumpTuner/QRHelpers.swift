@@ -49,6 +49,7 @@ struct PresetQRView: View {
                                 .padding(8)
                                 .background(Color.white)
                                 .cornerRadius(8)
+                                .accessibilityLabel("QR code for \(preset.name)")
                             Button {
                                 showShare = true
                             } label: {
@@ -69,6 +70,7 @@ struct PresetQRView: View {
                         TextEditor(text: $importText)
                             .font(.system(.caption, design: .monospaced))
                             .frame(minHeight: 80)
+                            .accessibilityLabel("Scanned JSON")
                         if importError {
                             Text("Invalid preset data.")
                                 .font(.caption)
