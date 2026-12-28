@@ -14,6 +14,7 @@ JumpTuner gives game designers and developers a tactile way to tune the 15 numer
 
 - **SpriteKit-powered preview** — 60fps physics-accurate jump arc, rendered in a SpriteKit scene
 - **Character picker** — choose from Robot, Rabbit, or Pirate; or import any photo as a custom skin
+- **CharacterTuner characters** — open a `.gamecharacter` file to jump with its own idle, walk, run, turn and jump poses. Each one keeps its own jump feel; touch and hold it to share or delete
 - **15 tunable parameters** — timing, height, squash & stretch, and game-feel tricks
 - **7 feel toggles** — coyote time, jump buffering, variable height, asymmetric gravity, apex float, floating hover, rubber bounce
 - **Stepper buttons** — `-- / - / value / + / ++` buttons on every slider for precise increments alongside coarse drag
@@ -54,6 +55,9 @@ JumpTuner gives game designers and developers a tactile way to tune the 15 numer
 | `JumpScene.swift` | `SKScene` subclass — owns the animation loop via `SKAction` sequences |
 | `JumpPreviewView.swift` | SwiftUI wrapper: `SpriteView` + play/loop controls + character picker overlay |
 | `CharacterSkin.swift` | `CharacterSkin` enum (robot, rabbit, pirate, custom photo) + factory |
+| `CharacterStore.swift` | Keeps imported characters and the jump feel tuned for each |
+| `PlaybackSet.swift`, `MovementPlayer.swift` | Read a `.gamecharacter` file and choose which sprite to show. Identical in CharacterTuner: change both together |
+| `SpriteCharacterNode.swift` | SpriteKit node that plays an imported character |
 | `RobotNode.swift` | SpriteKit robot character node with phase-driven expressions |
 | `RabbitNode.swift` | SpriteKit rabbit character node |
 | `PirateNode.swift` | SpriteKit pirate character node |

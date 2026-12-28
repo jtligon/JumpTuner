@@ -1,12 +1,16 @@
 // CharacterPickerView.swift
-// Sidebar section for choosing a character or adding one from a photo.
+// Sidebar section for choosing a character, or adding one from a photo or a file.
 
 import SwiftUI
 
 struct CharacterPickerView: View {
     let skins: [CharacterSkin]
+    let imported: [ImportedCharacter]
     @Binding var selectedSkin: CharacterSkin
     let onAddPhoto: () -> Void
+    let onImport: () -> Void
+    let onShare: (ImportedCharacter) -> Void
+    let onDelete: (ImportedCharacter) -> Void
 
     var body: some View {
         CollapsibleSection(title: "Characters", icon: "person.2.fill",
@@ -18,20 +22,41 @@ struct CharacterPickerView: View {
                     }
                 }
 
-                Button(action: onAddPhoto) {
-                    CharacterTile(isSelected: false) {
-                        Image(systemName: "camera.fill")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundColor(.secondary)
+                ForEach(imported) { character in
+                    CharacterButton(skin: character.skin, isSelected: character.skin.id == selectedSkin.id) {
+                        selectedSkin = character.skin
+                    }
+                    .contextMenu {
+                        Button("Share with Jump Feel", systemImage: "square.and.arrow.up") { onShare(character) }
+                        Button("Delete", systemImage: "trash", role: .destructive) { onDelete(character) }
                     }
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Add character from photo")
+
+                AddButton(icon: "camera.fill", label: "Add character from photo", action: onAddPhoto)
+                AddButton(icon: "folder.fill", label: "Import character file", action: onImport)
             }
             .padding(.horizontal, 12)
             .padding(.top, 2)
             .padding(.bottom, 12)
         }
+    }
+}
+
+private struct AddButton: View {
+    let icon: String
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            CharacterTile(isSelected: false) {
+                Image(systemName: icon)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(.secondary)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
     }
 }
 

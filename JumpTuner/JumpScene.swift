@@ -68,26 +68,22 @@ final class JumpScene: SKScene {
 
     override func update(_ currentTime: TimeInterval) {
         guard character != nil else { return }
-        // The stride keeps pace with the ground: a light joystick push walks,
-        // a full push sprints.
-        let groundSpeed = isAutoRunning ? autoRunSpeed : abs(moveDirection) * moveSpeed
-        characterNode.setRunGroundSpeed(groundSpeed)
-        characterNode.setRunning(groundSpeed > 0)
-        defer { lastUpdateTime = currentTime }
-        guard lastUpdateTime > 0 else { return }
         // Capped so a stall (backgrounding, rotation) can't teleport the character.
-        let dt = min(CGFloat(currentTime - lastUpdateTime), 0.1)
+        let dt = lastUpdateTime > 0 ? min(currentTime - lastUpdateTime, 0.1) : 0
+        lastUpdateTime = currentTime
+        // The character decides how fast it really goes, so its feet don't slide
+        // while it starts, stops or turns.
+        let velocity = characterNode.move(at: isAutoRunning ? autoRunSpeed : moveDirection * moveSpeed, for: dt)
 
         if isAutoRunning {
-            character.position.x += dt * autoRunSpeed
+            character.position.x += velocity * dt
             if character.position.x > size.width + 20 {
                 character.position.x = -20
             }
-        } else if moveDirection != 0 {
-            let x = clampedToMoveRange(character.position.x + moveDirection * moveSpeed * dt)
+        } else if velocity != 0 {
+            let x = clampedToMoveRange(character.position.x + velocity * dt)
             character.position.x = x
             manualX = x
-            characterNode.xScale = moveDirection < 0 ? -1 : 1
         }
     }
 
@@ -102,7 +98,7 @@ final class JumpScene: SKScene {
     func clearManualMovement() {
         moveDirection = 0
         manualX = nil
-        characterNode?.xScale = 1
+        characterNode?.standStill()
         guard character != nil, !isAutoRunning else { return }
         character.position.x = homeX
     }
@@ -129,6 +125,7 @@ final class JumpScene: SKScene {
 
     func stopAutoRun() {
         isAutoRunning = false
+        characterNode.standStill()
         if !isJumping {
             character.position.x = homeX
         }
