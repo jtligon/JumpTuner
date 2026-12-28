@@ -14,6 +14,7 @@ struct ContentView: View {
     @State private var selectedSkin: CharacterSkin = .robot
     @State private var customSkins: [CharacterSkin] = []
     @State private var showingPhotoPicker = false
+    @State private var openError: String?
 
     private let drawerWidth: CGFloat = 260
 
@@ -133,6 +134,14 @@ struct ContentView: View {
             customSkins.append(newSkin)
             selectedSkin = newSkin
         }
+        .onOpenURL(perform: openCharacter)
+        .alert("Couldn't open the character", isPresented: .init(
+            get: { openError != nil }, set: { if !$0 { openError = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(openError ?? "")
+        }
         .sheet(item: $selectedQRPreset) { preset in
             PresetQRView(preset: preset)
         }
@@ -148,6 +157,25 @@ struct ContentView: View {
             if let preset = note.object as? Preset {
                 params = preset.params
             }
+        }
+    }
+
+    /// Adds a shared character, or replaces an earlier copy of the same one.
+    private func openCharacter(_ url: URL) {
+        guard url.isFileURL else { return }
+        // iOS gives the app its own copy in the Inbox, which isn't needed once it's loaded.
+        defer {
+            if url.deletingLastPathComponent().lastPathComponent == "Inbox" {
+                try? FileManager.default.removeItem(at: url)
+            }
+        }
+        do {
+            let skin = CharacterSkin.sprites(try LoadedSet.read(from: url))
+            customSkins.removeAll { $0.id == skin.id }
+            customSkins.append(skin)
+            selectedSkin = skin
+        } catch {
+            openError = error.localizedDescription
         }
     }
 }

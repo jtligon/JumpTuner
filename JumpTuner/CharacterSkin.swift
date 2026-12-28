@@ -46,6 +46,13 @@ struct CharacterSkin: Identifiable {
         }
     }
 
+    /// Sprites from a .gamecharacter file made in CharacterTuner.
+    static func sprites(_ loaded: LoadedSet) -> CharacterSkin {
+        CharacterSkin(id: "character-\(loaded.set.id.uuidString)", name: loaded.set.name) {
+            SpriteCharacterNode(loaded)
+        }
+    }
+
     /// Raw photo → segmented skeletal puppet via Vision (BodyPoseProcessor).
     static func fromPhoto(image: UIImage, name: String) -> CharacterSkin {
         CharacterSkin(id: "photo-\(UUID().uuidString)", name: name) {
