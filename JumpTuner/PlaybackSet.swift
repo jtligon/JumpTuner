@@ -20,9 +20,24 @@ struct PlaybackSet: Codable, Equatable {
     var anchor: [Double]
     /// Ground speed at which the walk's feet don't slide, in points per second.
     var walkSpeed: Double
+    /// Ground speed at which the run plays at its normal pace.
+    var runSpeed: Double
+    /// Ground speed at which a walk becomes a run.
+    var walkToRunAt: Double
     var neutral: String
     var idle: [IdleLoop]
+    /// Neutral stand to the walk's first frame.
+    var start: Clip
     var walk: Clip
+    /// Walk to the neutral stand.
+    var stop: Transition
+    /// Walk to the same frame of the walk, facing the other way.
+    var turn: Transition
+    /// Walk to the same footfall of the run. Played backwards to slow down.
+    var walkToRun: Transition
+    var run: Clip
+    var standingJump: JumpPoses
+    var runningJump: JumpPoses
 
     struct IdleLoop: Codable, Equatable {
         var name: String
@@ -32,8 +47,25 @@ struct PlaybackSet: Codable, Equatable {
 
     struct Clip: Codable, Equatable {
         var frames: [Frame]
-        /// Frames in which a foot lands.
+        /// Frames in which a foot lands: the first foot, then the other.
         var contacts: [Int]?
+    }
+
+    /// A movement that can begin on either foot.
+    struct Transition: Codable, Equatable {
+        /// Begins as the first foot lands.
+        var a: [Frame]
+        /// Begins as the other foot lands.
+        var b: [Frame]
+        /// In a turn, the first frame that faces the new way.
+        var flipAt: Int?
+    }
+
+    /// The sprite for each phase of a jump.
+    struct JumpPoses: Codable, Equatable {
+        var squat, ascending, apex, descending, landing: String
+
+        var all: [String] { [squat, ascending, apex, descending, landing] }
     }
 
     /// Stored as ["sprite_name", hold]. Holds are frames at 60 per second.
@@ -56,8 +88,15 @@ struct PlaybackSet: Codable, Equatable {
         }
     }
 
-    var allFrames: [Frame] { idle.flatMap(\.frames) + walk.frames }
-    var spriteNames: Set<String> { Set(allFrames.map(\.sprite)).union([neutral]) }
+    private var transitions: [Transition] { [stop, turn, walkToRun] }
+    /// Every sequence of frames, none of which may be empty.
+    var sequences: [[Frame]] {
+        idle.map(\.frames) + [start, walk, run].map(\.frames) + transitions.flatMap { [$0.a, $0.b] }
+    }
+    var allFrames: [Frame] { sequences.flatMap { $0 } }
+    var spriteNames: Set<String> {
+        Set(allFrames.map(\.sprite)).union(standingJump.all + runningJump.all + [neutral])
+    }
     var canvasSize: CGSize { CGSize(width: canvas[0], height: canvas[1]) }
     var anchorPoint: CGPoint { CGPoint(x: anchor[0], y: anchor[1]) }
 
@@ -161,14 +200,19 @@ struct LoadedSet {
         try require(set.canvas.count == 2 && set.canvas.allSatisfy { (1...512).contains($0) }, "bad sprite size")
         try require(set.anchor.count == 2 && set.anchor.allSatisfy { (0...1).contains($0) }, "bad anchor")
         try require((1...10_000).contains(set.walkSpeed), "bad walk speed")
+        try require((1...10_000).contains(set.runSpeed), "bad run speed")
+        try require((1...10_000).contains(set.walkToRunAt), "bad changeover speed")
         try require(set.atlas.hasSuffix(".atlas") && isSafe(String(set.atlas.dropLast(6))), "bad atlas name")
         try require(set.spriteNames.allSatisfy(isSafe), "bad sprite name")
         try require(set.allFrames.count <= 512, "too many frames")
         try require(set.allFrames.allSatisfy { (1...600).contains($0.hold) }, "bad frame time")
-        try require(!set.walk.frames.isEmpty, "no walk")
-        try require(!set.idle.isEmpty && set.idle.allSatisfy { !$0.frames.isEmpty }, "no idle")
+        try require(!set.idle.isEmpty, "no idle")
+        try require(set.sequences.allSatisfy { !$0.isEmpty }, "a movement has no frames")
         try require(set.idle.allSatisfy { $0.weight > 0 && $0.weight <= 1000 }, "bad idle weight")
-        try require((set.walk.contacts ?? []).allSatisfy(set.walk.frames.indices.contains), "bad footfall")
+        for clip in [set.walk, set.run] {
+            try require((clip.contacts ?? []).allSatisfy(clip.frames.indices.contains), "bad footfall")
+        }
+        try require((0...min(set.turn.a.count, set.turn.b.count)).contains(set.turn.flipAt ?? 0), "bad turn")
     }
 
     /// Allows only plain names, so a file can't point outside itself.

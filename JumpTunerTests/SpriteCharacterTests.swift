@@ -19,10 +19,15 @@ struct SpriteCharacterTests {
             try image.pngData()!.write(to: atlas.appendingPathComponent("\(name)@3x.png"))
         }
         // Written out by hand, so a change to the format breaks this test.
+        let step = #"{"a":[["bot_walk_01",5]],"b":[["bot_walk_02",5]],"flipAt":1}"#
+        let jump = #"{"squat":"bot_neutral","ascending":"bot_neutral","apex":"bot_neutral","descending":"bot_neutral","landing":"bot_neutral"}"#
         let json = """
         {"formatVersion":1,"id":"6E0B7C0E-3C1D-4C56-9C58-2F6E2B0C9A11","name":"Bot","atlas":"bot.atlas",
-         "canvas":[20,40],"anchor":[0.5,0.1],"walkSpeed":\(walkSpeed),"neutral":"bot_neutral",
+         "canvas":[20,40],"anchor":[0.5,0.1],"walkSpeed":\(walkSpeed),"runSpeed":120,"walkToRunAt":79,"neutral":"bot_neutral",
          "idle":[{"name":"Breathing","weight":1,"frames":[["bot_idle_01_01",10]]}],
+         "start":{"frames":[["bot_walk_01",5]]},"stop":\(step),"turn":\(step),"walkToRun":\(step),
+         "run":{"frames":[["bot_walk_01",3],["bot_walk_02",3]],"contacts":[0,1]},
+         "standingJump":\(jump),"runningJump":\(jump),
          "walk":{"frames":[["bot_walk_01",5],["bot_walk_02",5]],"contacts":[0,1]}}
         """
         try Data(json.utf8).write(to: url.appendingPathComponent("set.json"))
