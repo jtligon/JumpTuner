@@ -14,6 +14,15 @@ func generateQR(from string: String) -> UIImage? {
     return UIImage(cgImage: cgImage)
 }
 
+/// Shares a file or folder.
+struct FileShareSheet: UIViewControllerRepresentable {
+    let url: URL
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: [url], applicationActivities: nil)
+    }
+    func updateUIViewController(_ uvc: UIActivityViewController, context: Context) {}
+}
+
 struct QRShareSheet: UIViewControllerRepresentable {
     let image: UIImage
     func makeUIViewController(context: Context) -> UIActivityViewController {

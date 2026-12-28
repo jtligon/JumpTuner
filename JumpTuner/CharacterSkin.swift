@@ -11,6 +11,12 @@ protocol CharacterNode: SKNode {
     /// Paces the run animation to the character's speed in points per second.
     /// Must be safe to call every frame.
     func setRunGroundSpeed(_ speed: CGFloat)
+    /// Moves for one frame at a wanted speed in points per second, where negative
+    /// is left. Returns the speed to cross the ground at, which can lag behind
+    /// while a character starts, stops or turns.
+    func move(at speed: CGFloat, for seconds: TimeInterval) -> CGFloat
+    /// Stands facing right at once, without playing a stop or a turn.
+    func standStill()
 }
 
 extension CharacterNode {
@@ -18,6 +24,19 @@ extension CharacterNode {
     /// Characters without a run animation keep their standing pose.
     func setRunning(_ running: Bool) {}
     func setRunGroundSpeed(_ speed: CGFloat) {}
+    /// Characters without their own movements turn and change speed at once.
+    func move(at speed: CGFloat, for seconds: TimeInterval) -> CGFloat {
+        // The stride keeps pace with the ground: a light joystick push walks,
+        // a full push sprints.
+        setRunGroundSpeed(abs(speed))
+        setRunning(speed != 0)
+        if speed != 0 { xScale = speed < 0 ? -1 : 1 }
+        return speed
+    }
+    func standStill() {
+        setRunning(false)
+        xScale = 1
+    }
 }
 
 /// Describes one swappable character skin.
@@ -43,6 +62,14 @@ struct CharacterSkin: Identifiable {
     static func generated(image: UIImage, name: String) -> CharacterSkin {
         CharacterSkin(id: "gen-\(UUID().uuidString)", name: name) {
             GeneratedCharacterNode(image: image)
+        }
+    }
+
+    /// Sprites from a .gamecharacter file made in CharacterTuner. Each copy gets
+    /// its own ID, so sharing a character again shows the new sprites.
+    static func sprites(_ loaded: LoadedSet) -> CharacterSkin {
+        CharacterSkin(id: "character-\(UUID().uuidString)", name: loaded.set.name) {
+            SpriteCharacterNode(loaded)
         }
     }
 
